@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graficador 3D · superficies z = f(x, y)</title>
+  <meta name="description" content="Dibuja funciones de dos variables en 3D en el navegador: gira, acerca, cambia el rango y el color, y anima con t.">
+  <meta name="theme-color" content="#f4f6f1">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <h1>Graficador 3D</h1>
+      <p>Escribe una función de x e y y mírala desde cualquier ángulo.</p>
+    </header>
+
+    <section class="stage" aria-label="Superficie">
+      <canvas id="plot" tabindex="0" role="img" aria-label="Gráfica 3D de la función"></canvas>
+      <div class="legend" aria-hidden="true"><span id="zmax-label"></span><i id="ramp"></i><span id="zmin-label"></span></div>
+      <p class="tip">Arrastra para girar · rueda o pellizca para acercar · flechas del teclado</p>
+    </section>
+
+    <aside class="panel">
+      <form id="form" novalidate>
+        <label class="formula">
+          <span class="lhs">z =</span>
+          <input id="expr" name="expr" autocomplete="off" spellcheck="false" value="sin(r) / r" aria-label="Función z de x e y" aria-describedby="expr-error">
+        </label>
+        <p class="error" id="expr-error" role="alert" hidden></p>
+
+        <div class="presets" role="group" aria-label="Ejemplos">
+          <button type="button" data-f="sin(r) / r">Sombrero</button>
+          <button type="button" data-f="x^2 - y^2" data-range="2">Silla de montar</button>
+          <button type="button" data-f="sin(x) cos(y)">Ondas</button>
+          <button type="button" data-f="3(1-x)^2 exp(-x^2-(y+1)^2) - 10(x/5 - x^3 - y^5) exp(-x^2-y^2) - exp(-(x+1)^2-y^2)/3" data-range="3">Picos</button>
+          <button type="button" data-f="exp(-(x^2+y^2)/4)" data-range="5">Campana de Gauss</button>
+          <button type="button" data-f="sin(2r - 3t) / (1 + r)" data-range="8">Gota en el agua</button>
+          <button type="button" data-f="atan2(y, x)" data-range="3">Escalera</button>
+          <button type="button" data-f="sqrt(9 - x^2 - y^2)" data-range="3">Semiesfera</button>
+        </div>
+
+        <fieldset>
+          <legend>Rango</legend>
+          <div class="grid4">
+            <label>x desde<input name="xmin" inputmode="decimal" value="-10"></label>
+            <label>hasta<input name="xmax" inputmode="decimal" value="10"></label>
+            <label>y desde<input name="ymin" inputmode="decimal" value="-10"></label>
+            <label>hasta<input name="ymax" inputmode="decimal" value="10"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="zauto" checked> Altura z automática</label>
+          <div class="grid4" id="zmanual" hidden>
+            <label>z desde<input name="zmin" inputmode="decimal" value="-1"></label>
+            <label>hasta<input name="zmax" inputmode="decimal" value="1"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Aspecto</legend>
+          <label class="slider">Detalle <output id="n-out">70</output><input type="range" id="n" min="20" max="140" step="10" value="70"></label>
+          <label>Colores
+            <select id="cmap"></select>
+          </label>
+          <label class="check"><input type="checkbox" id="wire"> Mostrar la malla</label>
+        </fieldset>
+
+        <div class="anim" id="anim" hidden>
+          <button type="button" id="play" aria-pressed="false">Animar t</button>
+          <span>La función usa <i>t</i>: pulsa para verla en movimiento.</span>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary">Dibujar</button>
+          <button type="button" id="reset">Vista inicial</button>
+          <button type="button" id="png">Descargar imagen</button>
+        </div>
+      </form>
+
+      <details class="help">
+        <summary>Qué puedo escribir</summary>
+        <ul>
+          <li>Variables: <i>x</i>, <i>y</i>, <i>r</i> (distancia al origen, √(x²+y²)) y <i>t</i> (tiempo, para animar).</li>
+          <li>Operaciones: <code>+ − * / ^</code>. Puedes omitir el signo por: <code>2x</code>, <code>xy</code>, <code>3sin(x)</code>.</li>
+          <li>Funciones: <code>sin cos tan asin acos atan sinh cosh tanh exp ln log sqrt abs floor ceil round sign</code> y también <code>sen</code> y <code>raiz</code>.</li>
+          <li>Con varios argumentos: <code>atan2(y, x)</code>, <code>min(a, b, …)</code>, <code>max</code>, <code>pow</code>, <code>hypot</code>, <code>mod</code>.</li>
+          <li>Constantes: <code>pi</code> y <code>e</code>. Decimales con punto: <code>0.5</code>.</li>
+        </ul>
+      </details>
+
+      <footer>
+        <a href="https://github.com/DARKATOV/plot3d">Código en GitHub</a> · Hecho por <a href="https://atoperez.dev">Ato Pérez</a>
+      </footer>
+    </aside>
+  </main>
+</body>
+</html>
